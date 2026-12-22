@@ -638,7 +638,7 @@ function Landing(props){
           Developed by <b style={{color:"var(--t1)"}}>Maltesh J Hullambi</b><br/>
           <a href="mailto:malteshjh19@gmail.com" className="footer-link" style={{color:"var(--amber)",textDecoration:"none",fontWeight:600,marginRight:12}}>✉ malteshjh19@gmail.com</a>
           <a href="https://www.linkedin.com/in/maltesh-j-hullambi" target="_blank" rel="noopener noreferrer" className="footer-link" style={{color:"#0a66c2",textDecoration:"none",fontWeight:600,marginRight:12}}>🔗 linkedin.com/in/maltesh-j-hullambi</a>
-          <a href="https://instagram.com/mr_mj_005" target="_blank" rel="noopener noreferrer" className="footer-link" style={{color:"var(--amber)",textDecoration:"none",fontWeight:600}}>📷 @mr_mj_005</a>
+
         </div>
       </footer>
     </div>
