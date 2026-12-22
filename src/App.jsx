@@ -845,7 +845,76 @@ function Register(props){
   var f=function(k,v){setForm(function(p){return{...p,[k]:v};});};
   var isFirstYear=form.year==="1st Year";
   var loginId=isFirstYear?generatedId:form.usn;
-  var rooms=getRooms(students,hostel);
+  var rs=useState([]);
+var rooms=rs[0],setRooms=rs[1];
+
+var rl=useState(true);
+var roomsLoading=rl[0],setRoomsLoading=rl[1];
+
+var re=useState("");
+var roomsError=re[0],setRoomsError=re[1];
+
+useEffect(function(){
+  var active=true;
+
+  async function loadRegistrationRooms(){
+
+    setRoomsLoading(true);
+    setRoomsError("");
+
+    var result=await supabase.rpc(
+      "get_room_directory",
+      {
+        hostel_code_input:hostel
+      }
+    );
+
+    if(!active)return;
+
+    if(result.error){
+      console.error(
+        "Registration room loading error:",
+        result.error
+      );
+
+      setRooms([]);
+      setRoomsError(result.error.message);
+      setRoomsLoading(false);
+      return;
+    }
+
+    var formatted=(result.data||[]).map(function(r){
+
+      var capacity=r.capacity||3;
+      var count=r.occupied_count||0;
+
+      return {
+        id:r.room_id,
+        room:String(r.room_number),
+        floor:r.floor,
+        capacity:capacity,
+        count:count,
+        vacant:Math.max(capacity-count,0),
+        full:count>=capacity,
+        status:r.room_status,
+        occ:Array.isArray(r.occupants)
+          ? r.occupants
+          : []
+      };
+
+    });
+
+    setRooms(formatted);
+    setRoomsLoading(false);
+  }
+
+  loadRegistrationRooms();
+
+  return function(){
+    active=false;
+  };
+
+},[hostel]);
   var submit=async function(){
     setErr("");
     if(!form.name||!form.room||!form.branch||!form.year||!form.phone||!form.email||!form.password){setErr("All starred fields required.");return;}
@@ -939,7 +1008,22 @@ setDone(true);
           <button className="btn btn-p" style={{width:"100%",justifyContent:"center",background:grad}} onClick={submit}>Submit Registration</button>
           <p style={{textAlign:"center",marginTop:10}}><button onClick={onBack} style={{background:"none",border:"none",color:"var(--t4)",cursor:"pointer",fontSize:11}}>Back to Login</button></p>
         </div>
-        <RoomPreview rooms={rooms} hostel={hostel} onSelect={function(r){f("room",r);}} selected={form.room}/>
+        {roomsLoading ? (
+  <div className="rp-wrap">
+    Loading rooms from database...
+  </div>
+) : roomsError ? (
+  <div className="rp-wrap">
+    Unable to load rooms: {roomsError}
+  </div>
+) : (
+  <RoomPreview
+    rooms={rooms}
+    hostel={hostel}
+    onSelect={function(r){f("room",r);}}
+    selected={form.room}
+  />
+)}
       </div>
     </div>
   );
