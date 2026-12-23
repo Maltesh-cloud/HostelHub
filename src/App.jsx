@@ -843,6 +843,36 @@ function Register(props){
   var ws=useState(false);var showPw=ws[0],setShowPw=ws[1];
   var gid=useState(genFrId());var generatedId=gid[0];
   var f=function(k,v){setForm(function(p){return{...p,[k]:v};});};
+  // Date of birth selectors
+var dobParts = (form.dob || "").split("-");
+var dobYearState = useState(dobParts[0] || "");
+var dobMonthState = useState(dobParts[1] || "");
+var dobDayState = useState(dobParts[2] || "");
+
+var dobYear = dobYearState[0];
+var setDobYear = dobYearState[1];
+var dobMonth = dobMonthState[0];
+var setDobMonth = dobMonthState[1];
+var dobDay = dobDayState[0];
+var setDobDay = dobDayState[1];
+
+var months = [
+  "January","February","March","April",
+  "May","June","July","August",
+  "September","October","November","December"
+];
+
+var daysInMonth = function(year, month) {
+  return new Date(Number(year), Number(month), 0).getDate();
+};
+
+var updateDob = function(year, month, day) {
+  if (year && month && day) {
+    f("dob", year + "-" + month + "-" + day);
+  } else {
+    f("dob", "");
+  }
+};
   var isFirstYear=form.year==="1st Year";
   var loginId=isFirstYear?generatedId:form.usn;
   var rs=useState([]);
@@ -991,7 +1021,105 @@ setDone(true);
           ):(
             <div className="fg"><label>USN *</label><input value={form.usn} onChange={function(e){f("usn",e.target.value.toUpperCase());}} placeholder="2KA24CS000"/></div>
           )}
-          <div className="g2"><div className="fg"><label>Date of Birth</label><input type="date" value={form.dob} onChange={function(e){f("dob",e.target.value);}}/></div><div className="fg"><label>Phone * (10 digits)</label><input value={form.phone} inputMode="numeric" maxLength={10} onChange={function(e){var v=e.target.value.replace(/\D/g,"");if(v.length<=10)f("phone",v);}}/></div></div>
+          <div className="g2">
+  <div className="fg">
+    <label>Date of Birth</label>
+
+    <div style={{
+      display:"grid",
+      gridTemplateColumns:"1.1fr 1.3fr 0.8fr",
+      gap:6
+    }}>
+      <select
+        value={dobYear}
+        onChange={function(e){
+          var y=e.target.value;
+          setDobYear(y);
+
+          var d=dobDay;
+          if(y && dobMonth && d &&
+             Number(d)>daysInMonth(y,dobMonth)){
+            d="";
+            setDobDay("");
+          }
+
+          updateDob(y,dobMonth,d);
+        }}
+      >
+        <option value="">Year</option>
+        {Array.from(
+          {length:new Date().getFullYear()-1949},
+          function(_,i){
+            var y=new Date().getFullYear()-i;
+            return <option key={y} value={String(y)}>{y}</option>;
+          }
+        )}
+      </select>
+
+      <select
+        value={dobMonth}
+        onChange={function(e){
+          var m=e.target.value;
+          setDobMonth(m);
+
+          var d=dobDay;
+          if(dobYear && m && d &&
+             Number(d)>daysInMonth(dobYear,m)){
+            d="";
+            setDobDay("");
+          }
+
+          updateDob(dobYear,m,d);
+        }}
+      >
+        <option value="">Month</option>
+        {months.map(function(m,i){
+          return (
+            <option key={i} value={String(i+1).padStart(2,"0")}>
+              {m}
+            </option>
+          );
+        })}
+      </select>
+
+      <select
+        value={dobDay}
+        disabled={!dobYear || !dobMonth}
+        onChange={function(e){
+          var d=e.target.value;
+          setDobDay(d);
+          updateDob(dobYear,dobMonth,d);
+        }}
+      >
+        <option value="">Day</option>
+        {Array.from(
+          {
+            length:dobYear && dobMonth
+              ? daysInMonth(dobYear,dobMonth)
+              : 31
+          },
+          function(_,i){
+            var d=String(i+1).padStart(2,"0");
+            return <option key={d} value={d}>{i+1}</option>;
+          }
+        )}
+      </select>
+    </div>
+  </div>
+
+  <div className="fg">
+    <label>Phone * (10 digits)</label>
+    <input
+      value={form.phone}
+      inputMode="numeric"
+      maxLength={10}
+      onChange={function(e){
+        var v=e.target.value.replace(/\D/g,"");
+        if(v.length<=10)f("phone",v);
+      }}
+    />
+  </div>
+</div>
           <div className="fg"><label>Email *</label><input type="email" value={form.email} onChange={function(e){f("email",e.target.value);}}/></div>
           <div className="fg"><label>Address</label><input value={form.address} onChange={function(e){f("address",e.target.value);}}/></div>
           <div className="g2">
